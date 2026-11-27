@@ -788,20 +788,20 @@ document.addEventListener("contextmenu",e=>e.preventDefault());
 
 /* ================= loop ================= */
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+function frame(now){try{step(now)}catch(e){console.error(e)}requestAnimationFrame(frame)}
+function step(now){const dt=Math.max(.001,Math.min(.05,(now-last)/1000));last=now;T+=dt;
   if(R.pend){R.dip+=dt/.3;if(R.dip>=1){R.bg=R.pend;R.pend=null;R.fin=1}}else R.fin=Math.max(0,R.fin-dt/.4);
   if(R.mode==="say"){R.since+=dt;if(R.typing){R.shown+=dt*48;el.txt.textContent=R.full.slice(0,Math.floor(R.shown));if(R.shown>=R.full.length){R.typing=false;el.txt.textContent=R.full;el.dlg.classList.add("ready")}}}
   else if(R.mode==="big"||R.mode==="term")R.since+=dt;
   if(R.mode==="term")R.updTerm(dt);
   if(R.mode==="card"){R.cardT+=dt;if(R.cardT>3.4)R.closeCard()}
-  if(R.mode==="game"&&R.game){R.game.update(dt);R.gameT+=dt;if(R.gameT>40&&el.skip.classList.contains("hide")&&R.game.win&&!R._skipShown){el.skip.classList.remove("hide");R._skipShown=true}}else R._skipShown=false;
+  if(R.mode==="game"&&R.game){R.game.update(dt);R.gameT+=dt;if(R.game&&R.mode==="game"&&R.gameT>40&&el.skip.classList.contains("hide")&&R.game.win&&!R._skipShown){el.skip.classList.remove("hide");R._skipShown=true}}else R._skipShown=false;
   updP(dt);
   ctx.setTransform(K*DPR,0,0,K*DPR,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
   if(R.mode==="game"&&R.game)R.game.draw();else if(R.bg&&R.mode!=="title")BG[R.bg]();else BG.title();
   drawP();
   if(R.mode==="term"){ctx.fillStyle="rgba(0,0,0,.45)";ctx.fillRect(0,0,W,H)}
-  const ov=R.pend?R.dip:R.fin;if(ov>0){ctx.fillStyle=`rgba(5,4,11,${ease(ov)})`;ctx.fillRect(0,0,W,H)}
-  requestAnimationFrame(frame)}
+  const ov=R.pend?R.dip:R.fin;if(ov>0){ctx.fillStyle=`rgba(5,4,11,${ease(ov)})`;ctx.fillRect(0,0,W,H)}}
 requestAnimationFrame(frame);
 window.__R=R;window.__GAMES=GAMES;
 </script>
