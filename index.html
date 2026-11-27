@@ -98,6 +98,29 @@ button{pointer-events:auto;font:inherit;cursor:pointer;border:0;background:none;
 #lb{position:absolute;inset:0;z-index:60;background:rgba(5,4,10,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;padding:20px}
 #lb img{max-width:100%;max-height:86%;border-radius:6px;box-shadow:0 0 40px rgba(255,170,70,.25)}
 #lb div{margin-top:12px;font-style:italic;color:rgba(255,232,196,.75)}
+#quiz{position:absolute;inset:0;z-index:35;pointer-events:auto;display:flex;flex-direction:column;padding:54px 16px 16px;background:linear-gradient(180deg,rgba(8,4,18,.9),rgba(8,4,18,.78))}
+.qz-top{display:flex;justify-content:space-between;align-items:center;font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.16em;color:#e9b865}
+.qz-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin:8px 0 16px;overflow:hidden}.qz-bar i{display:block;height:100%;background:linear-gradient(90deg,#58b8ff,#ffad4a);transition:width .4s}
+.qz-card{background:rgba(22,12,34,.94);border:1px solid rgba(240,196,110,.5);border-radius:18px;padding:20px 18px 22px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:qin .35s ease-out}
+@keyframes qin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.qz-chip{display:inline-block;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:11px;letter-spacing:.12em;padding:5px 12px;border-radius:99px;margin-bottom:12px}
+.qz-chip.m{background:#58b8ff;color:#06203a}.qz-chip.r{background:#ffad4a;color:#3a1a06}.qz-chip.b{background:linear-gradient(90deg,#58b8ff,#ffad4a);color:#1a0a20}
+.qz-q{font-size:26px;line-height:1.22;font-weight:700}
+.qz-how{margin-top:14px;font-size:16px;line-height:1.35;font-style:italic;color:rgba(251,243,228,.75)}
+.qz-h{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:28px;line-height:1.15;color:#ffd98a;text-align:center;text-shadow:0 0 20px rgba(255,170,70,.5);margin:6px 0 12px}
+.qz-p{font-size:18px;line-height:1.42;text-align:center;margin-bottom:10px}
+.qz-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.qz-btns.one{grid-template-columns:1fr}
+.qz-btns button{padding:16px 10px;border-radius:14px;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:13px;letter-spacing:.04em}
+.qz-yes{background:linear-gradient(180deg,#f6cf78,#d8953a);color:#2a1606;box-shadow:0 0 24px rgba(255,170,60,.3)}
+.qz-no{background:rgba(255,255,255,.07);border:1px solid rgba(240,200,120,.45)!important;color:#f6d58e}
+.qz-sub{display:flex;justify-content:space-between;margin-top:8px}.qz-sub button{font-size:15px;font-style:italic;color:rgba(255,226,170,.75);padding:8px 4px}
+.qz-score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
+.qz-score div{border-radius:14px;padding:12px 8px;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(240,200,120,.3)}
+.qz-score b{display:block;font-family:Cinzel,Georgia,serif;font-size:34px;line-height:1.1}
+.qz-score small{font-size:14px;font-style:italic;color:rgba(251,243,228,.75)}
+.qz-score .m b{color:#7fc8ff}.qz-score .r b{color:#ffbd6a}
+#end .btns{flex-wrap:wrap;justify-content:center}#end .btns #quizBtn{flex-basis:100%}
 #rot{position:fixed;inset:0;background:#05040b;color:#f6d58e;display:none;align-items:center;justify-content:center;text-align:center;font-family:Georgia,serif;font-size:18px;padding:30px;z-index:99}
 @media (orientation:landscape) and (max-height:500px){#rot{display:flex}}
 </style>
@@ -122,9 +145,11 @@ button{pointer-events:auto;font:inherit;cursor:pointer;border:0;background:none;
       <div class="btns">
         <button class="btn" id="beginBtn">Begin</button>
         <button class="btn g hide" id="contBtn">Continue</button>
+        <button class="btn g hide" id="quizTitleBtn">Couple Quiz ♥</button>
         <div class="hint">Sound on for the full experience ♪</div>
       </div>
     </div>
+    <div id="quiz" class="hide"></div>
     <div id="menu" class="hide"></div>
     <div id="lb" class="hide"><img alt=""><div>tap to close</div></div>
   </div>
@@ -451,7 +476,7 @@ function hideAll(){["dlg","big","ch","term","bless"].forEach(k=>el[k].classList.
 
 /* ================= runner ================= */
 const R={c:0,s:-1,mode:"title",game:null,bg:null,pend:null,dip:0,fin:0,typing:false,full:"",shown:0,cb:null,since:0,gameT:0,cardT:0,cardCb:null,termLines:null,
-  startChapter(c){if(this.game){const g=this.game;this.game=null;g.leave&&g.leave()}hideAll();P.length=0;this.c=c;this.s=-1;if(c>SAVE.max){SAVE.max=c;save()}
+  startChapter(c){QZ.hide();if(this.game){const g=this.game;this.game=null;g.leave&&g.leave()}hideAll();P.length=0;this.c=c;this.s=-1;if(c>SAVE.max){SAVE.max=c;save()}
     const ch=STORY[c];el.chap.textContent=`${ch.k} · ${ch.t}`;el.hud.classList.remove("hide");this.showCard(ch,()=>this.next())},
   showCard(ch,cb){this.mode="card";el.card.querySelector(".k").textContent=ch.k.toUpperCase();el.card.querySelector(".t").textContent=ch.t;el.card.querySelector(".orn").textContent=ch.sub||"✦   ✦   ✦";el.card.classList.add("on");this.cardT=0;this.cardCb=cb;AU.bell(261.63,.1,3)},
   closeCard(){if(this.mode!=="card")return;el.card.classList.remove("on");this.mode=null;this.fin=1;const cb=this.cardCb;this.cardCb=null;cb&&cb()},
@@ -476,7 +501,7 @@ const R={c:0,s:-1,mode:"title",game:null,bg:null,pend:null,dip:0,fin:0,typing:fa
   updTerm(dt){if(this.termDone)return;this.tt+=dt;while(this.tt>.03&&!this.termDone){this.tt-=.03;const L=this.termLines[this.tl];this.tc++;if(this.tc>L.length){this.tl++;this.tc=0;this.tt-=.25;AU.tone(1200,"square",.015,.002,.04);if(this.tl>=this.termLines.length){this.termDone=true;AU.bell(659.25,.14,2.6);AU.bell(987.77,.08,2.6)}}}
     el.term.innerHTML=this.termLines.slice(0,this.tl).map(l=>l.startsWith("!")?`<span class="gold">${l.slice(1)}</span>`:l).join("\n")+(this.termDone?"\n\n<span class=\"tap\">tap to continue ▸</span>":"\n"+(this.termLines[this.tl]||"").slice(0,this.tc).replace(/^!/,"")+"▌")},
   tapTerm(){if(this.since<.3)return;if(!this.termDone){this.tl=this.termLines.length;this.termDone=true;this.tt=0;el.term.innerHTML=this.termLines.map(l=>l.startsWith("!")?`<span class="gold">${l.slice(1)}</span>`:l).join("\n")+"\n\n<span class=\"tap\">tap to continue ▸</span>";return}el.term.classList.remove("on");this.mode=null;this.next()},
-  startGame(n){this.mode="game";this.game=GAMES[n]();this.gameT=0;this.fin=1;this.game.enter&&this.game.enter()},
+  startGame(n){this.mode="game";this.gameName=n;this.game=GAMES[n]();this.gameT=0;this.fin=1;this.game.enter&&this.game.enter()},
   endGame(){if(!this.game)return;const g=this.game;this.game=null;g.leave&&g.leave();banner("");el.skip.classList.add("hide");this.mode=null;this.fin=1;this.next()}
 };
 function finish(){R.endGame()}
@@ -659,12 +684,12 @@ GAMES.lanterns=function(){const BL=["May Mahakal always bless their bond.","May 
     h+=`<p class="hh" style="animation-delay:${d+.4}s">HAR HAR MAHADEV! ❤️</p><p class="fin" style="animation-delay:${d+1.6}s">THE END OF ONE CHAPTER.<br>THE BEGINNING OF FOREVER.</p>`;
     if(CONFIG.from)h+=`<p class="from" style="animation-delay:${d+2.6}s"></p>`;
     h+=`</div><div class="pics"><div class="pol"><figure class="f1"><img alt="${HERO_LABEL} and ${CONFIG.bride}"><figcaption>us ♥</figcaption></figure><figure class="f2"><img alt="${HERO_LABEL} and ${CONFIG.bride}"><figcaption>forever ✦</figcaption></figure></div><div class="nm"></div><div class="dt">${CONFIG.dateShort} · HAR HAR MAHADEV</div></div>`;
-    const P2=d+9;h+=`<div class="tip" style="animation-delay:${P2+3}s">tap a photo to see it · tap the sky for lanterns</div><div class="btns" style="animation-delay:${P2+3.2}s"><button class="btn g" id="replayBtn">Play again</button><button class="btn g" id="chBtn">Chapters</button></div>`;
+    const P2=d+9;h+=`<div class="tip" style="animation-delay:${P2+3}s">tap a photo to see it · tap the sky for lanterns</div><div class="btns" style="animation-delay:${P2+3.2}s"><button class="btn" id="quizBtn">Couple Quiz · 29 questions ♥</button><button class="btn g" id="replayBtn">Play again</button><button class="btn g" id="chBtn">Chapters</button></div>`;
     el.end.innerHTML=h;if(CONFIG.from)el.end.querySelector(".from").textContent=CONFIG.from;el.end.classList.remove("hide");el.end.classList.remove("ph");
     el.end.querySelector(".nm").textContent=CONFIG.hero?`${CONFIG.hero} & ${CONFIG.bride}`:CONFIG.bride;
     el.end.querySelectorAll(".pol img").forEach((im,i)=>{im.src=PHOTOS[i];im.parentNode.onclick=e=>{e.stopPropagation();const lb=$("lb");lb.querySelector("img").src=PHOTOS[i];lb.classList.remove("hide");AU.chime(1046.5,.06)}});
     clearTimeout(S.phT);S.phT=setTimeout(()=>{if(el.end.classList.contains("hide"))return;el.end.classList.add("ph");AU.bell(523.25,.14,3.5);AU.bell(659.25,.1,3.5,AU.c&&AU.c.currentTime+.3);AU.bell(783.99,.08,3.5,AU.c&&AU.c.currentTime+.6);for(let k=0;k<3;k++)setTimeout(()=>firework(rnd(60,300),rnd(H*.08,H*.3)),k*500)},P2*1000);el.bless.classList.remove("on");banner("");
-    $("replayBtn").onclick=e=>{e.stopPropagation();R.startChapter(0)};$("chBtn").onclick=e=>{e.stopPropagation();openMenu()};
+    $("replayBtn").onclick=e=>{e.stopPropagation();R.startChapter(0)};$("quizBtn").onclick=e=>{e.stopPropagation();QZ.open()};$("chBtn").onclick=e=>{e.stopPropagation();openMenu()};
     setTimeout(()=>{AU.bell(261.63,.18,4);AU.bell(392,.12,4);AU.bell(523.25,.1,4)},(d+.4)*1000)}
   return{enter(){banner("Tap the sky to release a lantern and send a blessing ✨")},
   update(dt){S.t+=dt;for(const l of S.L){l.y-=l.v*dt;l.x+=Math.sin(S.t*1.2+l.ph)*8*dt;l.s=Math.max(.35,l.s-dt*.03)}S.L=S.L.filter(l=>l.y>-40);
@@ -688,7 +713,7 @@ const STORY=[
  {bg:"australia",n:"He traced it with every tool he knew. It pointed to a place he had never been… and then it was gone."},
  {n:"Life was about to introduce him to something that no technology could ever decode."},
  {bg:"home",n:"Some time later, he visited India to spend time with his family. One day, his father gave him a simple suggestion."},
- {who:"Papa",t:"Beta, Ujjain jaakar Mahakal ke darshan kar aao. Kuch badlega tumhari zindagi mein.",sub:"“Son, go to Ujjain and seek Mahakal’s blessings. Something in your life will change.”"},
+ {who:"Papa",t:"Beta, Ujjain jai ne Mahakal na darshan kari aav. Kaik badlashe tari zindagi ma.",sub:"“Son, go to Ujjain and seek Mahakal’s blessings. Something in your life will change.”"},
  {n:"He didn’t know what those words meant. Perhaps it was just another family suggestion. Perhaps it was a father’s intuition."},
  {n:"Nevertheless, he decided to visit Ujjain."}]},
 {k:"Chapter 1",t:"The City of Mahakal",steps:[
@@ -751,7 +776,7 @@ const STORY=[
  {n:"Maybe the blessing wasn’t a new opportunity, a new job or a new destination."},
  {n:"Maybe the blessing was a person. A person who would become his partner, his companion and his family."},
  {bg:"home",n:"Perhaps this is what his father meant when he said…"},
- {who:"Papa",t:"Kuch badlega tumhari zindagi mein.",sub:"“Something in your life will change.”"},
+ {who:"Papa",t:"Kaik badlashe tari zindagi ma.",sub:"“Something in your life will change.”"},
  {n:"And something did."},
  {n:"Everything did."}]},
 {k:"Epilogue",t:"The New Beginning",sub:CONFIG.date,steps:[
@@ -764,8 +789,79 @@ const STORY=[
  {game:"lanterns"}]}
 ];
 
+/* ================= couple quiz ================= */
+const HM=CONFIG.hero||"He",RY=CONFIG.bride;
+const QUIZ=[
+ ["m","What is {R}’s go-to comfort food?"],
+ ["r","At a roadside chai stall, what does {M} order?"],
+ ["m","Which Mahadev bhajan or song would {R} play on repeat?"],
+ ["r","What’s the first thing {M} checks on his phone in the morning?"],
+ ["m","What made {R} choose cancer research? What’s her “why”?"],
+ ["r","Which gadget could {M} never live without?"],
+ ["m","What is {R}’s favourite festival?"],
+ ["r","What will {M} miss most about Australia?"],
+ ["m","What is {R}’s dream holiday destination?"],
+ ["r","What is {M}’s most-used phrase or catchphrase?"],
+ ["m","What is one thing that instantly makes {R} laugh?"],
+ ["r","What was {M}’s first impression of {R}?"],
+ ["m","What is {R}’s favourite Gujarati dish?"],
+ ["r","What is {M}’s favourite Gujarati dish?"],
+ ["m","What is {R}’s biggest pet peeve?"],
+ ["r","What is {M}’s guilty-pleasure movie or show?"],
+ ["m","What is {R}’s perfect way to spend a Sunday?"],
+ ["r","If {M} could have one superpower, what would he pick?"],
+ ["m","What is something {R} is secretly really good at?"],
+ ["r","Which household chore would {M} happily never do again?"],
+ ["m","What is {R}’s favourite dessert?"],
+ ["r","Morning person or night owl: which is {M}?"],
+ ["m","What colour does {R} love to wear most?"],
+ ["r","What would {M} name a pet dog?"],
+ ["m","Which song would {R} pick for your first dance?"],
+ ["r","If tech didn’t exist, what would {M}’s dream job be?"],
+ ["m","Which temple or jyotirlinga would {R} most love to visit together next?"],
+ ["r","What is {M} most looking forward to about life back in India?"],
+ ["b","On the count of three, say it together: the one word that describes your story so far."]
+];
+const QZ={i:0,ans:[],fromMenu:false,el:null,
+  fill(t){return t.replace(/\{M\}/g,HM).replace(/\{R\}/g,RY)},
+  open(){this.el=$("quiz");const inLanterns=R.mode==="game"&&R.gameName==="lanterns";
+    if(!inLanterns){if(R.game){const g=R.game;R.game=null;g.leave&&g.leave()}hideAll();P.length=0;R.c=STORY.length-1;R.bg="wedding";R.fin=1;R.startGame("lanterns");el.chap.textContent="Bonus · Couple Quiz";el.hud.classList.remove("hide");this.fromMenu=true}else this.fromMenu=false;
+    banner("");el.bless.classList.remove("on");el.end.style.visibility="hidden";this.i=0;this.ans=[];this.intro();this.el.classList.remove("hide");AU.bell(523.25,.12,3)},
+  hide(){const q=$("quiz");if(q)q.classList.add("hide");el.end.style.visibility=""},
+  close(){this.hide();if(this.fromMenu||el.end.classList.contains("hide")){if(R.game&&R.game.win)R.game.win()}},
+  intro(){this.el.innerHTML=`<div class="qz-top"><span>COUPLE QUIZ</span><span>29 · 11</span></div><div class="qz-bar"><i style="width:0"></i></div>
+    <div class="qz-card"><div class="qz-h">29 Questions<br>for 29 · 11</div><p class="qz-p">How well do you really know each other?</p><p class="qz-p" style="font-size:16px;font-style:italic;color:rgba(251,243,228,.8)">Take turns. One of you says a guess out loud, the other reveals the real answer and taps whether the guess was right. Sit close, no peeking. ♥</p></div>
+    <div class="qz-btns"><button class="qz-yes" id="qzStart">Start</button><button class="qz-no" id="qzBack">Back</button></div>`;
+    $("qzStart").onclick=e=>{e.stopPropagation();AU.chime(784);this.render()};$("qzBack").onclick=e=>{e.stopPropagation();this.close()}},
+  render(){const n=QUIZ.length,[w,t]=QUIZ[this.i],who=w==="m"?HM:w==="r"?RY:"";const other=w==="m"?RY:HM;
+    const chip=w==="b"?`<span class="qz-chip b">BOTH TOGETHER</span>`:`<span class="qz-chip ${w}"></span>`;
+    const how=w==="b"?"Count to three and answer at the same time.":`${who}, say your guess out loud. Then ${other} reveals the real answer.`;
+    this.el.innerHTML=`<div class="qz-top"><span>QUESTION ${this.i+1} / ${n}</span><span>29 · 11</span></div><div class="qz-bar"><i style="width:${this.i/n*100}%"></i></div>
+    <div class="qz-card">${chip}<div class="qz-q"></div><div class="qz-how"></div></div>
+    <div class="qz-btns" style="margin-top:auto"><button class="qz-yes" id="qzY">${w==="b"?"✓ We matched":"✓ Got it right"}</button><button class="qz-no" id="qzN">${w==="b"?"✗ Different":"✗ Not quite"}</button></div>
+    <div class="qz-sub"><button id="qzPrev">${this.i?"‹ previous":"‹ back"}</button><button id="qzSkip">skip ›</button></div>`;
+    if(w!=="b")this.el.querySelector(".qz-chip").textContent=`${who.toUpperCase()} GUESSES`;
+    this.el.querySelector(".qz-q").textContent=this.fill(t);this.el.querySelector(".qz-how").textContent=how;
+    const go=v=>e=>{e.stopPropagation();this.ans[this.i]=v;if(v===1){AU.chime(880,.09);burst(rnd(80,280),H*.55,14,w==="m"?["#7fc8ff","#fff"]:w==="r"?["#ffbd6a","#fff"]:["#ff7aa8","#ffd36b"],{v0:40,v1:140,g:40,heart:true,r0:1.4,r1:2.6})}else if(v===0)AU.tone(330,"sine",.05,.005,.25);this.i++;this.i>=QUIZ.length?this.result():this.render()};
+    $("qzY").onclick=go(1);$("qzN").onclick=go(0);$("qzSkip").onclick=go(-1);
+    $("qzPrev").onclick=e=>{e.stopPropagation();if(this.i===0)return this.intro();this.i--;this.render()}},
+  result(){let m=0,mt=0,r=0,rt=0,b=0;QUIZ.forEach(([w],k)=>{const a=this.ans[k];if(a===undefined||a<0)return;if(w==="m"){mt++;m+=a}else if(w==="r"){rt++;r+=a}else b+=a});
+    const tot=m+r+b,max=mt+rt+(this.ans[QUIZ.length-1]>=0?1:0);const pct=max?tot/max:0;
+    const verdict=pct>=.8?"Algorithm verified. Soulmates confirmed. ✨":pct>=.55?"A strong connection, with a few bugs left to discover. You have a lifetime to debug. ♥":"So much left to discover about each other, and that’s the best part. ♥";
+    this.el.innerHTML=`<div class="qz-top"><span>RESULTS</span><span>29 · 11</span></div><div class="qz-bar"><i style="width:100%"></i></div>
+    <div class="qz-card"><div class="qz-h" style="font-size:24px">How well you know each other</div>
+    <div class="qz-score"><div class="m"><b>${m}/${mt}</b><small></small></div><div class="r"><b>${r}/${rt}</b><small></small></div></div>
+    <p class="qz-p" style="font-size:16px">${this.ans[QUIZ.length-1]===1?"…and you said the same word at the same time. 💫":this.ans[QUIZ.length-1]===0?"…and two different words for one story. Both true. 💫":""}</p>
+    <p class="qz-p" style="font-weight:700"></p></div>
+    <div class="qz-btns"><button class="qz-yes" id="qzAgain">Play again</button><button class="qz-no" id="qzDone">Finish</button></div>`;
+    const sm=this.el.querySelectorAll(".qz-score small");sm[0].textContent=`${HM} knows ${RY}`;sm[1].textContent=`${RY} knows ${HM}`;this.el.querySelectorAll(".qz-p")[1].textContent=verdict;
+    AU.bell(523.25,.16,3.5);AU.bell(659.25,.12,3.5,AU.c&&AU.c.currentTime+.25);AU.bell(783.99,.1,3.5,AU.c&&AU.c.currentTime+.5);for(let k=0;k<4;k++)setTimeout(()=>firework(rnd(60,300),rnd(H*.06,H*.25)),k*450);
+    $("qzAgain").onclick=e=>{e.stopPropagation();this.i=0;this.ans=[];this.render()};$("qzDone").onclick=e=>{e.stopPropagation();this.close()}}
+};
+
 /* ================= menu ================= */
 function openMenu(){const m=el.menu;m.innerHTML="<h2>CHAPTERS</h2>";STORY.forEach((ch,i)=>{const b=document.createElement("button");b.className="ch";b.disabled=i>SAVE.max;b.innerHTML=`<small>${ch.k.toUpperCase()}</small><span></span>`;b.querySelector("span").textContent=i>SAVE.max?"Locked ✦":ch.t;b.onclick=e=>{e.stopPropagation();m.classList.add("hide");startFrom(i)};m.appendChild(b)});
+  {const b=document.createElement("button");b.className="ch";b.disabled=SAVE.max<STORY.length-1;b.innerHTML="<small>BONUS</small><span></span>";b.querySelector("span").textContent=b.disabled?"Couple Quiz · finish the story to unlock ✦":"Couple Quiz · 29 questions ♥";b.onclick=e=>{e.stopPropagation();m.classList.add("hide");if(!el.title.classList.contains("hide")){el.title.classList.add("out");setTimeout(()=>el.title.classList.add("hide"),800)}AU.init();QZ.open()};m.appendChild(b)}
   const row=document.createElement("div");row.className="row";const cl=document.createElement("button");cl.className="btn g";cl.textContent="Close";cl.onclick=e=>{e.stopPropagation();m.classList.add("hide")};row.appendChild(cl);m.appendChild(row);m.classList.remove("hide")}
 function startFrom(i){AU.init();if(!el.title.classList.contains("hide")){el.title.classList.add("out");setTimeout(()=>el.title.classList.add("hide"),800)}R.startChapter(i)}
 $("lb").onclick=e=>{e.stopPropagation();$("lb").classList.add("hide")};
@@ -773,12 +869,13 @@ $("menuBtn").onclick=e=>{e.stopPropagation();openMenu()};
 const sndB=$("snd");const sndUI=()=>{sndB.textContent=AU.on?"♪":"✕";sndB.style.opacity=AU.on?1:.6};sndUI();sndB.onclick=e=>{e.stopPropagation();AU.init();AU.toggle();sndUI()};
 $("beginBtn").onclick=e=>{e.stopPropagation();startFrom(0)};
 if(SAVE.max>0){const c=$("contBtn");c.classList.remove("hide");c.textContent=`Continue · ${STORY[Math.min(SAVE.max,STORY.length-1)].k}`;c.onclick=e=>{e.stopPropagation();startFrom(Math.min(SAVE.max,STORY.length-1))}}
+if(SAVE.max>=STORY.length-1){const q=$("quizTitleBtn");q.classList.remove("hide");q.onclick=e=>{e.stopPropagation();AU.init();el.title.classList.add("out");setTimeout(()=>el.title.classList.add("hide"),800);QZ.open()}}
 el.skip.onclick=e=>{e.stopPropagation();if(R.game){el.skip.classList.add("hide");R.game.win?R.game.win():R.endGame()}};
 
 /* ================= input ================= */
 const pos=e=>{const r=stage.getBoundingClientRect();return[(e.clientX-r.left)/K,(e.clientY-r.top)/K]};
 let pdown=false;
-stage.addEventListener("pointerdown",e=>{if(e.target.closest("button,#menu,#lb,figure"))return;e.preventDefault();AU.init();pdown=true;const[x,y]=pos(e);
+stage.addEventListener("pointerdown",e=>{if(e.target.closest("button,#menu,#lb,figure,#quiz"))return;e.preventDefault();AU.init();pdown=true;const[x,y]=pos(e);
   if(R.mode==="game"&&R.game){R.game.down&&R.game.down(x,y)}else if(R.mode==="say")R.tapSay();else if(R.mode==="big")R.tapBig();else if(R.mode==="term")R.tapTerm();else if(R.mode==="card"&&R.cardT>.8)R.closeCard()});
 addEventListener("pointermove",e=>{if(R.mode==="game"&&R.game&&R.game.move&&(pdown||e.pointerType==="mouse"&&false)){const[x,y]=pos(e);R.game.move(x,y)}});
 const up=e=>{pdown=false;if(R.mode==="game"&&R.game&&R.game.up){const[x,y]=pos(e);R.game.up(x,y)}};
